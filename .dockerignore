@@ -1,0 +1,9 @@
+.dockerignore
+.python-version
+Dockerfile
+**/.gitignore
+
+.venv/
+**/.ruff_cache/
+**/.pytest_cache/
+**/__pycache__/

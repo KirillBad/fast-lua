@@ -1,0 +1,45 @@
+name: fast-lua
+
+services:
+  agents:
+    build:
+      dockerfile: Dockerfile
+    volumes:
+      - ./src:/app/src
+    ports:
+      - 8000:8000
+    develop:
+      watch:
+        - action: rebuild
+          path: ./pyproject.toml
+        - action: sync+restart
+          path: .env
+          target: /app/.env
+    command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--reload"]
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - 11434:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-pull-model:
+    image: ollama/ollama:latest
+    container_name: ollama_model_puller
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    command: pull pus1k437/fast-lua-gemma:e4b
+
+volumes:
+  ollama_data:
